@@ -2,9 +2,9 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { startStory, getLenis, ScrollTrigger } from './lib/story'
 import Intro from './ui/Intro'
 import HUD from './ui/HUD'
-import { Prologue, Awakening } from './sections/Opening'
+import { Prologue } from './sections/Opening'
 import { Status, Log, Quests } from './sections/Record'
-import { Gates, Skills, Titles, Arise } from './sections/Endgame'
+import { Gates, Skills, Arise } from './sections/Endgame'
 
 const World = lazy(() => import('./three/World'))
 
@@ -39,13 +39,11 @@ export default function App() {
 
       <main className={`story ${awake ? 'is-awake' : ''}`}>
         <Prologue awake={awake} />
-        <Awakening />
         <Status />
         <Log />
         <Quests />
         <Gates />
         <Skills />
-        <Titles />
         <Arise />
       </main>
 

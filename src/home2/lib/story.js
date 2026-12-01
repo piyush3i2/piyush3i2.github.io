@@ -55,8 +55,9 @@ function measure() {
 
 function update(scroll) {
   const a = story.anchors
+  // a chapter starts once its top is 65% up the viewport; chapter 0 starts at 0
   const lead = window.innerHeight * 0.35
-  const s = scroll + lead
+  const s = scroll + lead * Math.min(1, scroll / Math.max(1, a[1] - lead))
   let i = 0
   while (i < a.length - 2 && s >= a[i + 1]) i++
   const span = Math.max(1, a[i + 1] - a[i])

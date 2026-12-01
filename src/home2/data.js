@@ -20,18 +20,13 @@ export const profile = {
 
 export const chapters = [
   { id: 'prologue', label: 'Prologue', toast: null },
-  { id: 'awakening', label: 'The Awakening', toast: 'A Gate has opened. Entering.' },
-  { id: 'status', label: 'Status Window', toast: 'Status window unlocked.' },
+  { id: 'status', label: 'Status Window', toast: 'Gate cleared. Status window unlocked.' },
   { id: 'log', label: 'Level-Up Log', toast: 'Growth record retrieved.' },
   { id: 'quests', label: 'Quest Log', toast: '2 quests completed.' },
   { id: 'gates', label: 'Gates Cleared', toast: '8 gates detected in this region.' },
   { id: 'skills', label: 'Skills', toast: 'Skill list synchronised.' },
-  { id: 'titles', label: 'Titles', toast: 'New titles available.' },
   { id: 'arise', label: 'Arise', toast: 'Shadow extraction is possible.' },
 ]
-
-export const awakeningText =
-  'Every circuit is a gate. From outside it is a spec sheet: gain, bandwidth, noise, power. Inside, it is a chain of causes. I go in to find them. The missing resistor behind a collapsing phase margin. The mirror impedance behind a drifting reference. The bus timing that only fails on the bench.'
 
 export const status = {
   job: 'Hardware Engineer',
@@ -327,21 +322,3 @@ export const skills = {
     ],
   },
 }
-
-export const titles = [
-  {
-    name: 'Top 10 of 1,500',
-    source: 'Caterpillar Tech Challenge',
-    effect: 'Selected among the top 10 finalist teams out of 1,500 participating teams.',
-  },
-  {
-    name: 'The One Percent',
-    source: 'JEE',
-    effect: 'Ranked among the top 1% of candidates appearing for the JEE examination.',
-  },
-  {
-    name: 'Documentarian',
-    source: 'Every repository',
-    effect: 'Each project is written up with its full method, testbenches and root-cause analysis, not just the result.',
-  },
-]

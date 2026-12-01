@@ -115,15 +115,12 @@ export function ChapterHead({ index, title, kicker }) {
     () => {
       if (reducedMotion) return
       const line = ref.current.querySelector('.ch-line')
-      const big = ref.current.querySelector('.ch-num')
       gsap.fromTo(line, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top 85%', end: 'top 45%', scrub: true } })
-      gsap.fromTo(big, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top 95%', end: 'top 50%', scrub: true } })
     },
     { scope: ref }
   )
   return (
     <header ref={ref} className="ch-head">
-      <span className="ch-num" aria-hidden="true">{index}</span>
       <div className="ch-meta">
         <span className="ch-kicker">
           Chapter {index} <span className="ch-line" />

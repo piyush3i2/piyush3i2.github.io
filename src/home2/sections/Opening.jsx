@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap, SplitText, reducedMotion } from '../lib/story'
-import { profile, awakeningText } from '../data'
+import { profile } from '../data'
 import { Scramble } from '../ui/System'
 
 export function Prologue({ awake }) {
@@ -21,13 +21,12 @@ export function Prologue({ awake }) {
         stagger: { each: 0.045, from: 'start' },
       })
         .from('.hero-fade', { opacity: 0, y: 14, stagger: 0.09, duration: 0.8, ease: 'power3.out' }, 0.55)
-        .from('.readout li', { opacity: 0, x: 12, stagger: 0.07, duration: 0.5 }, 0.9)
         .from('.scroll-cue', { opacity: 0, duration: 0.8 }, 1.3)
 
       // name drifts apart as you scroll into the gate
       gsap.to('.hero-name .l1', { xPercent: -14, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true } })
       gsap.to('.hero-name .l2', { xPercent: 10, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true } })
-      gsap.to('.hero-inner', { opacity: 0, filter: 'blur(6px)', ease: 'none', scrollTrigger: { trigger: ref.current, start: '35% top', end: 'bottom top', scrub: true } })
+      gsap.to('.hero-inner, .scroll-cue', { opacity: 0, filter: 'blur(6px)', ease: 'none', scrollTrigger: { trigger: ref.current, start: '15% top', end: '75% top', scrub: true } })
       return () => split.revert()
     },
     { scope: ref, dependencies: [awake] }
@@ -49,71 +48,10 @@ export function Prologue({ awake }) {
           </p>
           <p className="hero-fade hero-intro">{profile.intro}</p>
         </div>
-
-        <aside className="readout" aria-label="Gate readout">
-          <ul>
-            <li>
-              <span>Gate</span>
-              <b>Detected</b>
-            </li>
-            <li>
-              <span>Location</span>
-              <b>Dhanbad, JH</b>
-            </li>
-            <li>
-              <span>Class</span>
-              <b>ECE / 2028</b>
-            </li>
-            <li>
-              <span>Mana</span>
-              <b>
-                8.97<small>/10 CGPA</small>
-              </b>
-            </li>
-          </ul>
-        </aside>
       </div>
       <div className="scroll-cue" aria-hidden="true">
         <span>Scroll to enter the gate</span>
         <i />
-      </div>
-    </section>
-  )
-}
-
-export function Awakening() {
-  const ref = useRef(null)
-  useGSAP(
-    () => {
-      const split = SplitText.create('.awk-text', { type: 'words' })
-      gsap.set(split.words, { opacity: 0.1 })
-      gsap.to(split.words, {
-        opacity: 1,
-        stagger: 0.12,
-        ease: 'none',
-        scrollTrigger: { trigger: ref.current, start: 'top 15%', end: 'bottom 85%', scrub: true },
-      })
-      // highlight the causes
-      split.words.forEach((w) => {
-        if (/^(resistor|impedance|timing|causes\.?)$/i.test(w.textContent.replace(/[.,]/g, ''))) w.classList.add('hl')
-      })
-      gsap.fromTo(
-        '.awk-meta',
-        { opacity: 0 },
-        { opacity: 1, scrollTrigger: { trigger: ref.current, start: 'top 40%', end: 'top 10%', scrub: true } }
-      )
-      return () => split.revert()
-    },
-    { scope: ref }
-  )
-  return (
-    <section ref={ref} className="chapter awakening" data-chapter="1" id="awakening">
-      <div className="awk-sticky">
-        <p className="awk-meta">
-          <span>Chapter 01</span> <span>The Awakening</span>
-        </p>
-        <p className="awk-text">{awakeningText}</p>
-        <p className="awk-meta awk-sign">Piyush Singh</p>
       </div>
     </section>
   )

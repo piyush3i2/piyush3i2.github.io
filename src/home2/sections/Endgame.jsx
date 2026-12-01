@@ -4,7 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import * as Tabs from '@radix-ui/react-tabs'
 import { gsap, SplitText, reducedMotion, getLenis } from '../lib/story'
 import { sfx } from '../lib/sfx'
-import { gates, skills, titles, profile } from '../data'
+import { gates, skills, profile } from '../data'
 import { SystemWindow, ChapterHead, Glyph } from '../ui/System'
 
 const Arrow = () => (
@@ -188,10 +188,10 @@ export function Gates() {
   }
 
   return (
-    <section ref={ref} className="chapter gates" data-chapter="5" id="gates">
+    <section ref={ref} className="chapter gates" data-chapter="4" id="gates">
       <div ref={track} className="gates-track">
         <div className="gates-intro">
-          <ChapterHead index="05" title="Gates Cleared" />
+          <ChapterHead index="04" title="Gates Cleared" />
           <p className="gates-lede">
             Every project is a gate. Rank reflects how hard it fought back, not how big it looks. Enter any gate for the full report.
           </p>
@@ -253,8 +253,8 @@ export function Skills() {
   }
 
   return (
-    <section ref={ref} className="chapter skills" data-chapter="6" id="skills">
-      <ChapterHead index="06" title="Skills" kicker="Every skill listed here has been used on a real build. The right column says where." />
+    <section ref={ref} className="chapter skills" data-chapter="5" id="skills">
+      <ChapterHead index="05" title="Skills" kicker="Every skill listed here has been used on a real build. The right column says where." />
       <SystemWindow title="Skills" glyph="info" className="skills-win">
         <Tabs.Root value={tab} onValueChange={change} className="sk-root">
           <Tabs.List className="sk-tabs" aria-label="Skill categories">
@@ -271,7 +271,6 @@ export function Skills() {
               <ul>
                 {skills[k].items.map((s) => (
                   <li key={s.name} className="sk-item">
-                    <span className="sk-kind">[{skills[k].label}]</span>
                     <span className="sk-name">
                       {s.name}
                       <small>{s.desc}</small>
@@ -286,33 +285,6 @@ export function Skills() {
           ))}
         </Tabs.Root>
       </SystemWindow>
-    </section>
-  )
-}
-
-/* ---------------- Titles ---------------- */
-
-export function Titles() {
-  return (
-    <section className="chapter titles" data-chapter="7" id="titles">
-      <ChapterHead index="07" title="Titles" kicker="Earned, not equipped." />
-      <div className="t-stack">
-        {titles.map((t, i) => (
-          <SystemWindow key={t.name} title="Title acquired" glyph="alert" className="t-win" delay={i * 0.18}>
-            <div className="t-row">
-              <span className="t-idx">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <h3 className="t-name">[{t.name}]</h3>
-                <p className="t-src">{t.source}</p>
-              </div>
-              <p className="t-effect">
-                <span>Effect</span>
-                {t.effect}
-              </p>
-            </div>
-          </SystemWindow>
-        ))}
-      </div>
     </section>
   )
 }
@@ -364,9 +336,9 @@ export function Arise() {
   ]
 
   return (
-    <section ref={ref} className="chapter arise" data-chapter="8" id="arise">
+    <section ref={ref} className="chapter arise" data-chapter="6" id="arise">
       <div className="arise-stage">
-        <p className="arise-kicker">Chapter 08</p>
+        <p className="arise-kicker">Chapter 06</p>
         <h2 className="arise-word" aria-label="Arise">
           ARISE
         </h2>

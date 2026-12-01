@@ -59,18 +59,18 @@ const MAT = {
   }),
 }
 
-/* camera path keyed to story time (chapter index + fraction) */
+const GATE_T = 0.78 // story time at which the camera crosses the gate to story time (chapter index + fraction) */
 // The camera starts left of the gate so the portal sits beside the name,
 // then swings onto the axis to pass through it.
 const PATH = [
   // t,     x,     z,     y,  lookY
   [0.0, -2.7, 15.5, 1.6, 3.7],
-  [1.0, -1.1, 7.6, 2.0, 3.9],
-  [1.38, 0.0, 0.0, 2.7, 3.0],
-  [1.8, 0.0, -9, 2.3, 2.6],
-  [7.55, 0.0, -126, 2.1, 2.5],
-  [8.35, 0.0, -139, 2.9, 5.6],
-  [9.0, 0.0, -144, 3.3, 7.8],
+  [0.45, -1.1, 7.6, 2.0, 3.9],
+  [0.78, 0.0, 0.0, 2.7, 3.0],
+  [1.15, 0.0, -9, 2.3, 2.6],
+  [5.55, 0.0, -126, 2.1, 2.5],
+  [6.35, 0.0, -139, 2.9, 5.6],
+  [7.0, 0.0, -144, 3.3, 7.8],
 ]
 
 function sample(t) {
@@ -304,7 +304,7 @@ function Director({ awake, low }) {
     const [, x, z, y, lookY] = sample(t)
 
     // shadow phase
-    const sh = smooth(7.5, 8.3, t)
+    const sh = smooth(5.5, 6.3, t)
     tmp.deep.copy(BLUE.deep).lerp(VIOLET.deep, sh)
     tmp.bright.copy(BLUE.bright).lerp(VIOLET.bright, sh)
     tmp.hot.copy(BLUE.hot).lerp(VIOLET.hot, sh)
@@ -344,13 +344,13 @@ function Director({ awake, low }) {
     camera.position.z += (z - camera.position.z) * k
     U.look.set(camera.position.x * 0.92 + px * 0.35, lookY - py * 0.3, camera.position.z - 12)
     camera.lookAt(U.look)
-    const fov = 52 + Math.min(v * 0.18, 9) + Math.exp(-(((t - 1.38) / 0.12) ** 2)) * 22
+    const fov = 52 + Math.min(v * 0.18, 9) + Math.exp(-(((t - GATE_T) / 0.12) ** 2)) * 22
     camera.fov += (fov - camera.fov) * k
     camera.updateProjectionMatrix()
 
     // DOM hooks (no React renders)
     if (story.el.flash) {
-      const f = Math.exp(-(((t - 1.38) / 0.075) ** 2))
+      const f = Math.exp(-(((t - GATE_T) / 0.075) ** 2))
       story.el.flash.style.opacity = f.toFixed(3)
     }
     if (story.el.depth) story.el.depth.textContent = Math.max(0, 15.5 - camera.position.z).toFixed(1).padStart(5, '0')

@@ -61,8 +61,8 @@ export function Status() {
   }
 
   return (
-    <section ref={ref} className="chapter status" data-chapter="2" id="status">
-      <ChapterHead index="02" title="Status Window" kicker="What the System knows about this Player." />
+    <section ref={ref} className="chapter status" data-chapter="1" id="status">
+      <ChapterHead index="01" title="Status Window" kicker="What the System knows about this Player." />
       <SystemWindow title="Status" glyph="info" className="status-win" onOpen={onOpen}>
         <div className="st-grid">
           <figure className="st-portrait">
@@ -148,11 +148,6 @@ export function Status() {
               </ul>
               <Radar stats={status.stats} />
             </div>
-            <p className="st-foot">
-              <span>Available ability points</span>
-              <b>0</b>
-              <em>All invested.</em>
-            </p>
           </div>
         </div>
       </SystemWindow>
@@ -187,8 +182,8 @@ export function Log() {
     { scope: ref }
   )
   return (
-    <section ref={ref} className="chapter log" data-chapter="3" id="log">
-      <ChapterHead index="03" title="Level-Up Log" kicker="Every level was earned. None were skipped." />
+    <section ref={ref} className="chapter log" data-chapter="2" id="log">
+      <ChapterHead index="02" title="Level-Up Log" kicker="Every level was earned. None were skipped." />
       <ol className="lg-list">
         <span className="lg-track" aria-hidden="true">
           <span className="lg-fill" />
@@ -268,8 +263,8 @@ function Quest({ q, delay }) {
 
 export function Quests() {
   return (
-    <section className="chapter quests" data-chapter="4" id="quests">
-      <ChapterHead index="04" title="Quest Log" kicker="Two quests accepted in 2026. Both cleared." />
+    <section className="chapter quests" data-chapter="3" id="quests">
+      <ChapterHead index="03" title="Quest Log" kicker="Two quests accepted in 2026. Both cleared." />
       <div className="q-grid">
         {quests.map((q, i) => (
           <Quest key={q.id} q={q} delay={i * 0.15} />
