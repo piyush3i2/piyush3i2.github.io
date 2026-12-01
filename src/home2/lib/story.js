@@ -24,6 +24,7 @@ export const story = {
   progress: 0,
   anchors: [0],
   chapter: 0,
+  gateCharge: 0,
   pointer: { x: 0, y: 0 },
   el: { flash: null, depth: null, bar: null },
 }

@@ -47,7 +47,7 @@ const U = {
     uScroll: { value: 0 }, uMode: { value: 0 },
     uCol: { value: BLUE.bright.clone() }, uDeep: { value: BLUE.deep.clone() }, uInkCol: { value: VIOLET.bright.clone() },
   },
-  gate: { uTime: { value: 0 }, uOpen: { value: 0 }, uDeep: { value: BLUE.deep.clone() }, uBright: { value: BLUE.bright.clone() } },
+  gate: { uTime: { value: 0 }, uOpen: { value: 0 }, uSpin: { value: 0 }, uBoost: { value: 0 }, uDeep: { value: BLUE.deep.clone() }, uBright: { value: BLUE.bright.clone() } },
   floor: { uTime: { value: 0 }, uGate: { value: 0 }, uCol: { value: BLUE.bright.clone() } },
   shard: { uTime: { value: 0 }, uCol: { value: BLUE.bright.clone() }, uHot: { value: BLUE.hot.clone() }, uDeep: { value: BLUE.deep.clone() } },
   chip: {
@@ -304,6 +304,8 @@ function Director({ awake, low }) {
     B.uDeep.value.copy(tmp.deep)
 
     U.gate.uTime.value = time
+    U.gate.uBoost.value += (story.gateCharge - U.gate.uBoost.value) * (1 - Math.exp(-dt * 4))
+    U.gate.uSpin.value += dt * (0.35 + U.gate.uBoost.value * 1.6)
     U.floor.uTime.value = time
     U.shard.uTime.value = time
     U.chip.uTime.value = time

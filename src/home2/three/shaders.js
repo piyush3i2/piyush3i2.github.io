@@ -27,6 +27,8 @@ export const gateVert = /* glsl */ `
 export const gateFrag = /* glsl */ `
   uniform float uTime;
   uniform float uOpen;
+  uniform float uSpin;
+  uniform float uBoost;
   uniform vec3 uDeep;
   uniform vec3 uBright;
   varying vec2 vUv;
@@ -38,7 +40,7 @@ export const gateFrag = /* glsl */ `
     float a = atan(q.y, q.x);
 
     // inward spiral: angle offset grows toward the centre
-    float sw = a + (1.2 - r)*3.2 - uTime*0.35;
+    float sw = a + (1.2 - r)*(3.2 + uBoost*1.5) - uSpin;
     vec2 sp = vec2(cos(sw), sin(sw)) * (0.4 + r*1.6);
     float n  = fbm(sp*1.8 + vec2(0.0, uTime*0.05));
     float n2 = fbm(q*2.6 - vec2(uTime*0.12, uTime*0.07));
@@ -63,6 +65,7 @@ export const gateFrag = /* glsl */ `
     float sparks = pow(max(snoise(vec2(a*6.0, uTime*1.4)), 0.0), 6.0) * rim * 6.0;
     c += vec3(0.85,0.97,1.0) * sparks;
 
+    c *= 1.0 + uBoost*0.75;            // charged by the hero CTA
     float alpha = clamp(inside + rim + halo*0.6, 0.0, 1.0);
     gl_FragColor = vec4(c, alpha);
   }
