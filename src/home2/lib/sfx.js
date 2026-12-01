@@ -97,6 +97,12 @@ const kit = {
     noise({ dur: 1.4, from: 180, to: 4200, gain: 0.3 })
     tone({ freq: 55, to: 110, type: 'sine', dur: 1.4, gain: 0.4 })
   },
+  // falling through the gate: a downward rush and a low thump
+  cross() {
+    noise({ dur: 1.1, from: 5200, to: 160, gain: 0.32 })
+    tone({ freq: 90, to: 32, type: 'sine', dur: 0.9, gain: 0.5, delay: 0.05 })
+    tone({ freq: 660, to: 1980, type: 'triangle', dur: 0.5, gain: 0.08, delay: 0.1 })
+  },
   arise() {
     tone({ freq: 55, to: 41, type: 'sawtooth', dur: 1.8, gain: 0.22, q: 6 })
     tone({ freq: 110, to: 82, type: 'triangle', dur: 1.8, gain: 0.2 })

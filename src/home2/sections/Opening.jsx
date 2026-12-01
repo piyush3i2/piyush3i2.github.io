@@ -153,12 +153,22 @@ export function Prologue({ awake }) {
               className="sys-btn cta-gate"
               onClick={() => {
                 sfx('gate')
-                scrollToChapter(1)
+                // a slow pull that accelerates into the rift, gate fully charged
+                story.diving = true
+                story.gateCharge = 1
+                scrollToChapter(1, {
+                  duration: reducedMotion ? 0.6 : 2.6,
+                  easing: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+                  onComplete: () => {
+                    story.diving = false
+                    story.gateCharge = 0
+                  },
+                })
               }}
               onMouseEnter={() => charge(true)}
-              onMouseLeave={() => charge(false)}
+              onMouseLeave={() => !story.diving && charge(false)}
               onFocus={() => charge(true)}
-              onBlur={() => charge(false)}
+              onBlur={() => !story.diving && charge(false)}
             >
               Enter the gate <Arrow />
             </button>

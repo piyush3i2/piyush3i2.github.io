@@ -254,8 +254,8 @@ export function Skills() {
   }
 
   return (
-    <section ref={ref} className="chapter skills" data-chapter="6" id="skills">
-      <ChapterHead index="06" title="Skills" kicker="Every skill listed here has been used on a real build. The right column says where." />
+    <section ref={ref} className="chapter skills" data-chapter="5" id="skills">
+      <ChapterHead index="05" title="Skills" kicker="Every skill listed here has been used on a real build. The right column says where." />
       <SystemWindow title="Skills" glyph="info" className="skills-win">
         <Tabs.Root value={tab} onValueChange={change} className="sk-root">
           <Tabs.List className="sk-tabs" aria-label="Skill categories">
@@ -337,9 +337,9 @@ export function Arise() {
   ]
 
   return (
-    <section ref={ref} className="chapter arise" data-chapter="8" id="arise">
+    <section ref={ref} className="chapter arise" data-chapter="6" id="arise">
       <div className="arise-stage">
-        <p className="arise-kicker">Chapter 08</p>
+        <p className="arise-kicker">Chapter 06</p>
         <h2 className="arise-word" aria-label="Arise">
           ARISE
         </h2>

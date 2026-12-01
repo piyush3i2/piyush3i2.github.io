@@ -11,12 +11,10 @@ import { Glyph } from './System'
   directly. If delivery fails, the visitor gets a prefilled email instead.
 */
 const ENDPOINT = `https://formsubmit.co/ajax/${profile.email}`
-const TYPES = ['Internship', 'Research', 'Collaboration', 'Just saying hi']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default function Summon() {
   const root = useRef(null)
-  const [type, setType] = useState(TYPES[0])
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [touched, setTouched] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
@@ -31,7 +29,7 @@ export default function Summon() {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }))
 
-  const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(`${type}: summon from ${form.name || 'a visitor'}`)}&body=${encodeURIComponent(
+  const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(`Summon from ${form.name || 'a visitor'}`)}&body=${encodeURIComponent(
     `${form.message}\n\n${form.name}\n${form.email}`
   )}`
 
@@ -54,9 +52,8 @@ export default function Summon() {
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
-          type,
           message: form.message.trim(),
-          _subject: `Portfolio summon: ${type} from ${form.name.trim()}`,
+          _subject: `Portfolio summon from ${form.name.trim()}`,
           _template: 'table',
           _captcha: 'false',
         }),
@@ -110,16 +107,6 @@ export default function Summon() {
         </div>
       ) : (
         <form className="sm-body" onSubmit={submit} noValidate>
-          <fieldset className="sm-types">
-            <legend>Quest type</legend>
-            {TYPES.map((t) => (
-              <label key={t} className={`sm-chip ${type === t ? 'on' : ''}`}>
-                <input type="radio" name="type" value={t} checked={type === t} onChange={() => (setType(t), sfx('tick'))} />
-                {t}
-              </label>
-            ))}
-          </fieldset>
-
           <div className="sm-row">
             <div className={field('name')}>
               <input id="sm-name" value={form.name} onChange={set('name')} onBlur={blur('name')} autoComplete="name" placeholder=" " aria-invalid={!!(touched.name && errors.name)} aria-describedby="sm-name-err" />

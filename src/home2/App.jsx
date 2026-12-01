@@ -5,8 +5,6 @@ import HUD from './ui/HUD'
 import { Prologue } from './sections/Opening'
 import { Status, Log, Quests } from './sections/Record'
 import { Gates, Skills, Arise } from './sections/Endgame'
-import { Lab } from './sections/Lab'
-import { Roadmap } from './sections/Roadmap'
 
 const World = lazy(() => import('./three/World'))
 
@@ -45,9 +43,7 @@ export default function App() {
         <Log />
         <Quests />
         <Gates />
-        <Lab />
         <Skills />
-        <Roadmap />
         <Arise />
       </main>
 

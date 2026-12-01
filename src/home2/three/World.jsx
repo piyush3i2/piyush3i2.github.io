@@ -1,11 +1,14 @@
 import { useMemo, useRef, useEffect, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing'
+import { EffectComposer, Bloom, Vignette, Noise, ChromaticAberration } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { story, isTouch } from '../lib/story'
-import { gateVert, gateFrag, crystalVert, crystalFrag, emberVert, emberFrag } from './shaders'
+import { sfx } from '../lib/sfx'
+import {
+  gateVert, gateFrag, crystalVert, crystalFrag, emberVert, emberFrag, inflowVert, inflowFrag, warpVert, warpFrag,
+} from './shaders'
 import { backdropVert, backdropFrag, chipVert, chipFrag, blockVert, blockFrag } from './realms'
 import HeroGround from './HeroGround'
 
@@ -18,6 +21,10 @@ import HeroGround from './HeroGround'
     chip   1 .. 5    flying over a silicon die
     scope  5 .. 6    an oscilloscope fills the sky
     ink    6 ..      shadow smoke, violet
+
+  Crossing the gate: the camera is pulled in (tunnel speeds up, slight
+  shake, FOV narrows), then rolls through a warp tunnel with a light burst
+  and chromatic split, and comes out over the die.
 */
 
 /* seeded PRNG: the world is laid out the same way on every visit */
@@ -48,7 +55,7 @@ const U = {
     uScroll: { value: 0 }, uMode: { value: 0 },
     uCol: { value: BLUE.bright.clone() }, uDeep: { value: BLUE.deep.clone() }, uInkCol: { value: VIOLET.bright.clone() },
   },
-  gate: { uTime: { value: 0 }, uOpen: { value: 0 }, uSpin: { value: 0 }, uBoost: { value: 0 }, uDeep: { value: BLUE.deep.clone() }, uBright: { value: BLUE.bright.clone() } },
+  gate: { uTime: { value: 0 }, uOpen: { value: 0 }, uSpin: { value: 0 }, uBoost: { value: 0 }, uDive: { value: 0 }, uDeep: { value: BLUE.deep.clone() }, uBright: { value: BLUE.bright.clone() } },
   shard: { uTime: { value: 0 }, uCol: { value: BLUE.bright.clone() }, uHot: { value: BLUE.hot.clone() }, uDeep: { value: BLUE.deep.clone() } },
   chip: {
     uTime: { value: 0 }, uVis: { value: 0 },
@@ -57,10 +64,13 @@ const U = {
   },
   block: { uTime: { value: 0 }, uVis: { value: 0 }, uCol: { value: BLUE.bright.clone() }, uHot: { value: BLUE.hot.clone() }, uDeep: { value: BLUE.deep.clone() } },
   ember: { uTime: { value: 0 }, uPhase: { value: 0 }, uSize: { value: 10 }, uBoost: { value: 0 }, uCol: { value: BLUE.bright.clone() } },
+  inflow: { uPhase: { value: 0 }, uSize: { value: 7 }, uOpen: { value: 0 }, uCol: { value: BLUE.bright.clone() } },
+  warp: { uTime: { value: 0 }, uPhase: { value: 0 }, uAmt: { value: 0 }, uCol: { value: BLUE.bright.clone() }, uDeep: { value: BLUE.deep.clone() } },
   shadow: { uTime: { value: 0 }, uPhase: { value: 0 }, uSize: { value: 0 }, uBoost: { value: 0.6 }, uCol: { value: VIOLET.bright.clone() } },
   look: new THREE.Vector3(),
   p1: new THREE.Vector3(),
   p2: new THREE.Vector3(),
+  ca: new THREE.Vector2(0.0004, 0.0003),
 }
 
 const additive = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }
@@ -69,7 +79,17 @@ const MAT = {
     vertexShader: backdropVert, fragmentShader: backdropFrag, uniforms: U.backdrop,
     depthTest: false, depthWrite: false, toneMapped: false,
   }),
-  gate: new THREE.ShaderMaterial({ vertexShader: gateVert, fragmentShader: gateFrag, uniforms: U.gate, side: THREE.DoubleSide, ...additive }),
+  // premultiplied: the glow adds light, the interior and lensing band occlude
+  gate: new THREE.ShaderMaterial({
+    vertexShader: gateVert, fragmentShader: gateFrag, uniforms: U.gate, side: THREE.DoubleSide,
+    transparent: true, depthWrite: false, toneMapped: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  }),
+  inflow: new THREE.ShaderMaterial({ vertexShader: inflowVert, fragmentShader: inflowFrag, uniforms: U.inflow, ...additive }),
+  warp: new THREE.ShaderMaterial({
+    vertexShader: warpVert, fragmentShader: warpFrag, uniforms: U.warp, side: THREE.BackSide,
+    ...additive, depthTest: false,
+  }),
   shard: new THREE.ShaderMaterial({ vertexShader: crystalVert, fragmentShader: crystalFrag, uniforms: U.shard, toneMapped: false }),
   chip: new THREE.ShaderMaterial({
     vertexShader: chipVert, fragmentShader: chipFrag, uniforms: U.chip, transparent: true, depthWrite: false, toneMapped: false,
@@ -93,10 +113,10 @@ const PATH = [
   [GATE_T, 0.0, 0.0, 2.7, 3.0], // through the gate
   [1.2, 0.0, -10, 5.2, 0.4], // rise over the die, looking down the routing
   [4.9, 0.0, -112, 6.4, 0.9],
-  [5.5, 0.0, -124, 9.5, 9.0], // lab + skills: lift off the chip, the scope fills the sky
-  [6.9, 0.0, -128, 10.0, 11.0],
-  [7.8, 0.0, -131, 10.8, 13.0], // next quests: into the smoke
-  [9.0, 0.0, -134, 11.5, 15.5], // arise: looking up
+  [5.4, 0.0, -124, 9.5, 9.0], // skills: lift off the chip, the scope fills the sky
+  [6.0, 0.0, -128, 10.0, 11.0],
+  [6.6, 0.0, -132, 11.0, 14.0], // arise: into the smoke
+  [7.0, 0.0, -134, 11.5, 15.5], // looking up
 ]
 
 function sample(t) {
@@ -132,7 +152,54 @@ function Gate() {
         <primitive object={MAT.gate} attach="material" />
       </mesh>
       <GateShards />
+      <GateInflow />
     </group>
+  )
+}
+
+/* debris and light drawn into the rift */
+function GateInflow() {
+  const geo = useMemo(() => {
+    const n = isTouch ? 260 : 520
+    const g = new THREE.BufferGeometry()
+    const seeds = new Float32Array(n)
+    const angs = new Float32Array(n)
+    for (let i = 0; i < n; i++) {
+      seeds[i] = rand()
+      angs[i] = rand() * Math.PI * 2
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1))
+    g.setAttribute('aAng', new THREE.BufferAttribute(angs, 1))
+    return g
+  }, [])
+  return (
+    <points geometry={geo} frustumCulled={false} renderOrder={3}>
+      <primitive object={MAT.inflow} attach="material" />
+    </points>
+  )
+}
+
+/* a tube of rushing light wrapped around the camera during the crossing */
+const WARP_GEO = (() => {
+  const g = new THREE.CylinderGeometry(2.4, 2.4, 40, 96, 1, true)
+  g.rotateX(Math.PI / 2) // axis along z: uv.y 0 far, 1 near
+  g.translate(0, 0, -18)
+  return g
+})()
+function Warp() {
+  const ref = useRef()
+  useFrame(({ camera }) => {
+    const m = ref.current
+    if (!m) return
+    m.visible = U.warp.uAmt.value > 0.002
+    m.position.copy(camera.position)
+    m.quaternion.copy(camera.quaternion)
+  })
+  return (
+    <mesh ref={ref} geometry={WARP_GEO} renderOrder={50} frustumCulled={false} visible={false}>
+      <primitive object={MAT.warp} attach="material" />
+    </mesh>
   )
 }
 
@@ -258,7 +325,7 @@ function Director({ awake, low }) {
   useEffect(() => {
     if (import.meta.env.DEV) window.__gate = { u: U.gate, scene: get().scene, gl: get().gl, camera: get().camera }
     if (!awake) return
-    const a = gsap.to(U.gate.uOpen, { value: 1, duration: 2.6, ease: 'expo.out', delay: 0.15 })
+    const a = gsap.to(U.gate.uOpen, { value: 1, duration: 3.2, ease: 'power3.inOut', delay: 0.15 }) // tears open from a slit
     return () => {
       a.kill()
     }
@@ -273,9 +340,14 @@ function Director({ awake, low }) {
     // realm weights
     const fog = 1 - 0.8 * smooth(GATE_T - 0.05, GATE_T + 0.4, t)
     const chip = smooth(GATE_T - 0.02, GATE_T + 0.3, t) * (1 - smooth(5.0, 5.45, t))
-    const scope = smooth(4.95, 5.35, t) * (1 - smooth(6.8, 7.2, t))
-    const ink = smooth(6.8, 7.3, t) * 0.5 + smooth(7.7, 8.3, t) * 0.5 // calm behind the skill tree, full at Arise
-    const sh = smooth(7.6, 8.3, t)
+    const scope = smooth(4.95, 5.35, t) * (1 - smooth(5.8, 6.2, t))
+    const ink = smooth(5.8, 6.4, t) // shadow smoke at Arise
+    const sh = smooth(5.7, 6.3, t)
+
+    // the crossing: pulled toward the gate, then through it
+    const dive = smooth(0.2, GATE_T, t) * (1 - smooth(GATE_T, GATE_T + 0.2, t))
+    const bell = Math.exp(-(((t - GATE_T) / 0.13) ** 2))
+    const warp = smooth(GATE_T - 0.16, GATE_T - 0.02, t) * (1 - smooth(GATE_T + 0.08, GATE_T + 0.34, t))
 
     tmp.deep.copy(BLUE.deep).lerp(VIOLET.deep, sh)
     tmp.bright.copy(BLUE.bright).lerp(VIOLET.bright, sh)
@@ -295,7 +367,15 @@ function Director({ awake, low }) {
 
     U.gate.uTime.value = time
     U.gate.uBoost.value += (story.gateCharge - U.gate.uBoost.value) * (1 - Math.exp(-dt * 4))
-    U.gate.uSpin.value += dt * (0.35 + U.gate.uBoost.value * 1.6)
+    U.gate.uDive.value = dive
+    U.gate.uSpin.value += dt * (0.35 + U.gate.uBoost.value * 1.6 + dive * 2.2)
+    U.inflow.uOpen.value = U.gate.uOpen.value
+    U.inflow.uPhase.value += dt * (1 + U.gate.uBoost.value * 1.8 + dive * 3)
+    U.inflow.uCol.value.copy(tmp.bright)
+    U.warp.uTime.value = time
+    U.warp.uAmt.value = warp
+    U.warp.uCol.value.copy(tmp.bright)
+    U.warp.uDeep.value.copy(tmp.deep)
     U.shard.uTime.value = time
     U.chip.uTime.value = time
     U.chip.uVis.value = chip
@@ -315,6 +395,7 @@ function Director({ awake, low }) {
     U.ember.uCol.value.copy(tmp.bright)
 
     const v = Math.min(Math.abs(story.velocity), 60)
+    U.warp.uPhase.value += dt * (1.2 + v * 0.06)
     U.ember.uPhase.value += dt * (0.4 + v * 0.03 + sh * 3.5)
     U.ember.uBoost.value = sh * 0.4
     U.shadow.uPhase.value += dt * (1.2 + sh * 6)
@@ -322,7 +403,10 @@ function Director({ awake, low }) {
 
     // outside world only before the gate, the die only after it
     const crossed = camera.position.z < 0.6
-    if (crossed === inHero) setInHero(!crossed)
+    if (crossed === inHero) {
+      setInHero(!crossed)
+      if (crossed && awake) sfx('cross')
+    }
     state.scene.fog = crossed ? null : HERO_FOG
     if (inside.current) inside.current.visible = crossed && chip > 0.001
 
@@ -336,7 +420,17 @@ function Director({ awake, low }) {
     camera.position.z += (z - camera.position.z) * k
     U.look.set(camera.position.x * 0.85 + px * 0.35, lookY - py * 0.3, camera.position.z - 12)
     camera.lookAt(U.look)
-    const fov = 52 + Math.min(v * 0.18, 9) + Math.exp(-(((t - GATE_T) / 0.12) ** 2)) * 22
+
+    // turbulence near the rift: a fine shake, then a roll with the vortex
+    const quake = dive * dive * 0.05 + bell * 0.07
+    if (quake > 0.001) {
+      camera.position.x += (Math.sin(time * 37.1) + Math.sin(time * 23.7)) * quake * 0.5
+      camera.position.y += (Math.sin(time * 41.3) + Math.cos(time * 29.9)) * quake * 0.5
+    }
+    camera.rotateZ(bell * 0.55 + dive * 0.06 * Math.sin(time * 1.3))
+
+    // dolly-zoom feel: narrow while being pulled in, blow wide at the crossing
+    const fov = 52 + Math.min(v * 0.18, 9) - dive * 7 + bell * 30
     camera.fov += (fov - camera.fov) * k
     camera.updateProjectionMatrix()
 
@@ -359,15 +453,18 @@ function Director({ awake, low }) {
     }
 
     if (story.el.flash) {
-      const f = Math.exp(-(((t - GATE_T) / 0.075) ** 2))
+      const f = Math.exp(-(((t - GATE_T) / 0.06) ** 2)) * 0.85
       story.el.flash.style.opacity = f.toFixed(3)
     }
+    // colour split peaks while inside the rift
+    U.ca.set(0.0004 + bell * 0.006 + dive * 0.0015, 0.0003 + bell * 0.004)
   })
 
   return (
     <>
       <Backdrop />
       <Gate />
+      <Warp />
       {inHero && (
         <HeroGround open={U.gate.uOpen} charge={U.gate.uBoost} color={U.gate.uBright.value} low={low} />
       )}
@@ -394,6 +491,7 @@ export default function World({ awake }) {
       <Director awake={awake} low={low} />
       <EffectComposer multisampling={0} disableNormalPass>
         <Bloom mipmapBlur intensity={1.05} luminanceThreshold={0.2} luminanceSmoothing={0.35} radius={0.75} />
+        <ChromaticAberration offset={U.ca} radialModulation modulationOffset={0.25} />
         <Noise opacity={0.04} premultiply blendFunction={BlendFunction.SCREEN} />
         <Vignette eskil={false} offset={0.18} darkness={0.8} />
       </EffectComposer>

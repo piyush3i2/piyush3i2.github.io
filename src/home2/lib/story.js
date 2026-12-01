@@ -25,6 +25,7 @@ export const story = {
   anchors: [0],
   chapter: 0,
   gateCharge: 0,
+  diving: false,
   pointer: { x: 0, y: 0 },
   el: { flash: null, depth: null, bar: null },
 }
@@ -100,10 +101,12 @@ export function startStory() {
   return lenis
 }
 
-export function scrollToChapter(index) {
+const easeOut = (x) => 1 - Math.pow(1 - x, 4)
+
+export function scrollToChapter(index, { duration = 1.6, easing = easeOut, onComplete } = {}) {
   const target = story.anchors[index]
   if (target == null || !lenis) return
-  lenis.scrollTo(index === 0 ? 0 : target + 2, { duration: 1.6, easing: (x) => 1 - Math.pow(1 - x, 4) })
+  lenis.scrollTo(index === 0 ? 0 : target + 2, { duration, easing, onComplete })
 }
 
 export { gsap, ScrollTrigger, SplitText }
