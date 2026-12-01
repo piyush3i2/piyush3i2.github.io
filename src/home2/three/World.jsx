@@ -59,6 +59,8 @@ const U = {
   ember: { uTime: { value: 0 }, uPhase: { value: 0 }, uSize: { value: 10 }, uBoost: { value: 0 }, uCol: { value: BLUE.bright.clone() } },
   shadow: { uTime: { value: 0 }, uPhase: { value: 0 }, uSize: { value: 0 }, uBoost: { value: 0.6 }, uCol: { value: VIOLET.bright.clone() } },
   look: new THREE.Vector3(),
+  p1: new THREE.Vector3(),
+  p2: new THREE.Vector3(),
 }
 
 const additive = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }
@@ -350,6 +352,24 @@ function Director({ awake, low }) {
     const fov = 52 + Math.min(v * 0.18, 9) + Math.exp(-(((t - GATE_T) / 0.12) ** 2)) * 22
     camera.fov += (fov - camera.fov) * k
     camera.updateProjectionMatrix()
+
+    // keep the hero's HUD reticle locked onto the gate
+    const R = story.el.reticle
+    if (R) {
+      const vis = (1 - smooth(0.1, 0.45, t)) * Math.min(1, U.gate.uOpen.value * 1.4)
+      if (vis < 0.01) {
+        R.style.opacity = '0'
+      } else {
+        U.p1.set(0, 4.4, 0).project(camera)
+        U.p2.set(0, 4.4 + 4.8, 0).project(camera)
+        const sx = (U.p1.x * 0.5 + 0.5) * size.width
+        const sy = (-U.p1.y * 0.5 + 0.5) * size.height
+        const r = Math.abs(U.p2.y - U.p1.y) * 0.5 * size.height
+        const scale = (r * 2.4) / 240
+        R.style.opacity = vis.toFixed(3)
+        R.style.transform = `translate3d(${(sx - 120).toFixed(1)}px, ${(sy - 120).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`
+      }
+    }
 
     if (story.el.flash) {
       const f = Math.exp(-(((t - GATE_T) / 0.075) ** 2))
