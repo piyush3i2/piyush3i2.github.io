@@ -8,7 +8,10 @@ export const profile = {
   role: 'Analog & mixed-signal IC design / RTL / embedded hardware',
   intro:
     'ECE undergraduate at IIT (ISM) Dhanbad. I design CMOS circuits in Cadence, write RTL for hardware accelerators, and bring up firmware on the lab bench.',
-  email: 'singhpiyush875685@gmail.com',
+  email: 'piyushsingh0832@gmail.com',
+  phone: '+91 923-657-2455',
+  phoneHref: 'tel:+919236572455',
+  quote: 'Striving to innovate, learn, and create solutions that matter.',
   github: 'https://github.com/piyush3i2',
   linkedin: 'https://www.linkedin.com/in/piyush-singh-95bba1321/',
   resume: '/cv/Piyush_Singh_Resume.pdf',
@@ -21,7 +24,7 @@ export const chapters = [
   { id: 'status', label: 'Status Window', toast: 'Status window unlocked.' },
   { id: 'log', label: 'Level-Up Log', toast: 'Growth record retrieved.' },
   { id: 'quests', label: 'Quest Log', toast: '2 quests completed.' },
-  { id: 'gates', label: 'Gates Cleared', toast: '7 gates detected in this region.' },
+  { id: 'gates', label: 'Gates Cleared', toast: '8 gates detected in this region.' },
   { id: 'skills', label: 'Skills', toast: 'Skill list synchronised.' },
   { id: 'titles', label: 'Titles', toast: 'New titles available.' },
   { id: 'arise', label: 'Arise', toast: 'Shadow extraction is possible.' },
@@ -36,6 +39,8 @@ export const status = {
   title: 'Root-Cause Hunter',
   guild: 'IIT (ISM) Dhanbad',
   guildSub: 'Electronics & Communication',
+  party: 'EC IoT Club',
+  partySub: 'Member, IoT and embedded builds',
   level: '03',
   levelSub: '3rd year, B.Tech',
   stats: [
@@ -253,6 +258,24 @@ export const gates = [
     ],
     repo: 'https://github.com/piyush3i2/microPad',
   },
+  {
+    id: 'chat',
+    rank: 'C',
+    status: 'Cleared',
+    type: 'Mobile App',
+    title: 'Real-Time Chatting App',
+    short: 'A side quest outside hardware: live messaging built for Android.',
+    drops: [
+      ['Sync', 'Real-time'],
+      ['UI', 'Flutter'],
+      ['Native', 'Kotlin'],
+    ],
+    tags: ['Flutter', 'Kotlin'],
+    detail: [
+      'Real-time communication app built with Flutter and Kotlin.',
+      'Built alongside the EC IoT Club work on electronics and app-based solutions.',
+    ],
+  },
 ]
 
 export const skills = {
@@ -266,6 +289,8 @@ export const skills = {
       { name: 'Xilinx Vivado', desc: 'Synthesis and FPGA prototyping', used: 'CNN accelerator' },
       { name: 'MATLAB', desc: 'Modelling and signal analysis', used: 'Coursework, DSP' },
       { name: 'STM32 toolchain', desc: 'HAL firmware, peripheral bring-up', used: 'WIN-CoE' },
+      { name: 'Arduino / ESP32', desc: 'Sensor integration and IoT prototypes', used: 'EC IoT Club, Dev board' },
+      { name: 'Git', desc: 'Version control, documented repos', used: 'Every project' },
     ],
   },
   passive: {
@@ -274,6 +299,7 @@ export const skills = {
     items: [
       { name: 'Analog / mixed-signal IC design', desc: 'Amplifiers, references, current mirrors, biasing', used: 'Op-amp, Bandgap' },
       { name: 'Stability & compensation', desc: 'Phase margin, Miller, nulling resistors', used: 'Op-amp' },
+      { name: 'Full-spec characterisation', desc: 'Gain, GBW, PM, slew, CMRR, PSRR, ICMR, noise, power', used: 'Op-amp, Bandgap' },
       { name: 'Hardware acceleration', desc: 'Parallel datapaths, MAC arrays, quantisation', used: 'CNN accelerator' },
       { name: 'Analog front-ends', desc: 'Conditioning, active filters, sensors', used: 'SpO2, Motor controller' },
       { name: 'Data acquisition', desc: 'Sensor interfacing, real-time streams', used: 'WIN-CoE' },
@@ -287,6 +313,7 @@ export const skills = {
       { name: 'C / C++', desc: 'Embedded firmware', used: 'WIN-CoE, Dev board' },
       { name: 'Python', desc: 'Reference models, automation, MicroPython', used: 'CNN accelerator, Macro pad' },
       { name: 'MATLAB', desc: 'Numerical analysis', used: 'Coursework' },
+      { name: 'Kotlin / Flutter', desc: 'Mobile apps', used: 'Chatting app' },
     ],
   },
   equipment: {

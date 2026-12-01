@@ -2742,6 +2742,14 @@ button:hover .arrow {
   color: var(--sys-hot);
 }
 
+.foot-quote {
+  font-family: var(--f-body);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+}
+
 .foot a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;

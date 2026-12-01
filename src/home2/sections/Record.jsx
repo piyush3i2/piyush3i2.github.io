@@ -100,11 +100,18 @@ export function Status() {
                 <dt>Title</dt>
                 <dd>{status.title}</dd>
               </div>
-              <div className="st-field wide">
+              <div className="st-field">
                 <dt>Guild</dt>
                 <dd>
                   {status.guild}
                   <small>{status.guildSub}</small>
+                </dd>
+              </div>
+              <div className="st-field">
+                <dt>Party</dt>
+                <dd>
+                  {status.party}
+                  <small>{status.partySub}</small>
                 </dd>
               </div>
             </dl>

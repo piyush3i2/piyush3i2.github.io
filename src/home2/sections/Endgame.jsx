@@ -358,6 +358,7 @@ export function Arise() {
 
   const rows = [
     { k: 'Email', v: profile.email, href: `mailto:${profile.email}` },
+    { k: 'Phone', v: profile.phone, href: profile.phoneHref },
     { k: 'LinkedIn', v: 'in/piyush-singh-95bba1321', href: profile.linkedin, ext: true },
     { k: 'GitHub', v: 'github.com/piyush3i2', href: profile.github, ext: true },
   ]
@@ -394,7 +395,7 @@ export function Arise() {
           <li className="c-row c-cv">
             <div className="c-cv-inner">
               <span className="c-k">Resume</span>
-              <span className="c-v">Hunter record, PDF, 1 page</span>
+              <span className="c-v">Hunter record (PDF)</span>
               <span className="c-cv-actions">
                 <a href={profile.resume} target="_blank" rel="noreferrer" onMouseEnter={() => sfx('hover')}>
                   View
@@ -410,6 +411,7 @@ export function Arise() {
 
       <footer className="foot">
         <span>&copy; {new Date().getFullYear()} {profile.name}</span>
+        <span className="foot-quote">&ldquo;{profile.quote}&rdquo;</span>
         <span>Built with React Three Fiber, GSAP, Lenis and Radix</span>
         <a href="/">Classic site</a>
       </footer>
