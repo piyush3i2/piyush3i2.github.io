@@ -102,7 +102,7 @@ export const backdropFrag = /* glsl */ `
       float wisps = smoothstep(0.55, 0.92, rise) * (1.0 - uv.y);
       float veins = (1.0 - smoothstep(0.0, 0.015, abs(n - 0.6))) * edge;    // thin bright filaments
       col *= 1.0 - uInk*0.45;
-      col += uInkCol * (smoke*0.55 + wisps*0.45 + veins*0.6) * uInk;
+      col += uInkCol * (smoke*0.42 + wisps*0.38 + veins*0.45) * uInk;
     }
 
     gl_FragColor = vec4(col, 1.0);

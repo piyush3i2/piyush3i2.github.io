@@ -1,12 +1,13 @@
-import { useMemo, useRef, useEffect } from 'react'
+import { useMemo, useRef, useEffect, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { story, isTouch } from '../lib/story'
-import { gateVert, gateFrag, floorVert, floorFrag, crystalVert, crystalFrag, emberVert, emberFrag } from './shaders'
+import { gateVert, gateFrag, crystalVert, crystalFrag, emberVert, emberFrag } from './shaders'
 import { backdropVert, backdropFrag, chipVert, chipFrag, blockVert, blockFrag } from './realms'
+import HeroGround from './HeroGround'
 
 /*
   Four realms along one camera path, keyed to story time t
@@ -48,7 +49,6 @@ const U = {
     uCol: { value: BLUE.bright.clone() }, uDeep: { value: BLUE.deep.clone() }, uInkCol: { value: VIOLET.bright.clone() },
   },
   gate: { uTime: { value: 0 }, uOpen: { value: 0 }, uSpin: { value: 0 }, uBoost: { value: 0 }, uDeep: { value: BLUE.deep.clone() }, uBright: { value: BLUE.bright.clone() } },
-  floor: { uTime: { value: 0 }, uGate: { value: 0 }, uCol: { value: BLUE.bright.clone() } },
   shard: { uTime: { value: 0 }, uCol: { value: BLUE.bright.clone() }, uHot: { value: BLUE.hot.clone() }, uDeep: { value: BLUE.deep.clone() } },
   chip: {
     uTime: { value: 0 }, uVis: { value: 0 },
@@ -70,9 +70,6 @@ const MAT = {
     depthTest: false, depthWrite: false, toneMapped: false,
   }),
   gate: new THREE.ShaderMaterial({ vertexShader: gateVert, fragmentShader: gateFrag, uniforms: U.gate, side: THREE.DoubleSide, ...additive }),
-  floor: new THREE.ShaderMaterial({
-    vertexShader: floorVert, fragmentShader: floorFrag, uniforms: U.floor, ...additive,
-  }),
   shard: new THREE.ShaderMaterial({ vertexShader: crystalVert, fragmentShader: crystalFrag, uniforms: U.shard, toneMapped: false }),
   chip: new THREE.ShaderMaterial({
     vertexShader: chipVert, fragmentShader: chipFrag, uniforms: U.chip, transparent: true, depthWrite: false, toneMapped: false,
@@ -87,6 +84,7 @@ const MAT = {
 /* ---------- camera path ---------- */
 const GATE_T = 0.78 // story time at which the camera crosses the gate
 const DIE_Y = -0.4 // height of the silicon surface
+const HERO_FOG = new THREE.FogExp2('#0d2544', 0.022)
 
 const PATH = [
   // t,     x,      z,     y,   lookY
@@ -95,9 +93,10 @@ const PATH = [
   [GATE_T, 0.0, 0.0, 2.7, 3.0], // through the gate
   [1.2, 0.0, -10, 5.2, 0.4], // rise over the die, looking down the routing
   [4.9, 0.0, -112, 6.4, 0.9],
-  [5.5, 0.0, -124, 9.5, 9.0], // skills: lift off the chip, the scope fills the sky
-  [6.2, 0.0, -130, 10.5, 12.5],
-  [7.0, 0.0, -134, 11.5, 15.5], // arise: looking up into the smoke
+  [5.5, 0.0, -124, 9.5, 9.0], // lab + skills: lift off the chip, the scope fills the sky
+  [6.9, 0.0, -128, 10.0, 11.0],
+  [7.8, 0.0, -131, 10.8, 13.0], // next quests: into the smoke
+  [9.0, 0.0, -134, 11.5, 15.5], // arise: looking up
 ]
 
 function sample(t) {
@@ -186,16 +185,6 @@ function GateShards() {
   )
 }
 
-/* soft pool of gate light on the ground outside */
-function GateGround() {
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.4, 4]}>
-      <planeGeometry args={[80, 60, 1, 1]} />
-      <primitive object={MAT.floor} attach="material" />
-    </mesh>
-  )
-}
-
 function Die() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, DIE_Y, -95]}>
@@ -259,7 +248,7 @@ function Embers({ count, spread, zFrom, zTo, yTop = 16, material }) {
 
 function Director({ awake, low }) {
   const get = useThree((s) => s.get)
-  const outside = useRef()
+  const [inHero, setInHero] = useState(true)
   const inside = useRef()
 
   useEffect(() => {
@@ -270,10 +259,8 @@ function Director({ awake, low }) {
     if (import.meta.env.DEV) window.__gate = { u: U.gate, scene: get().scene, gl: get().gl, camera: get().camera }
     if (!awake) return
     const a = gsap.to(U.gate.uOpen, { value: 1, duration: 2.6, ease: 'expo.out', delay: 0.15 })
-    const b = gsap.to(U.floor.uGate, { value: 1, duration: 3, ease: 'power2.out', delay: 0.2 })
     return () => {
       a.kill()
-      b.kill()
     }
   }, [awake, get])
 
@@ -286,9 +273,9 @@ function Director({ awake, low }) {
     // realm weights
     const fog = 1 - 0.8 * smooth(GATE_T - 0.05, GATE_T + 0.4, t)
     const chip = smooth(GATE_T - 0.02, GATE_T + 0.3, t) * (1 - smooth(5.0, 5.45, t))
-    const scope = smooth(4.95, 5.35, t) * (1 - smooth(5.8, 6.2, t))
-    const ink = smooth(5.8, 6.3, t)
-    const sh = smooth(5.7, 6.3, t)
+    const scope = smooth(4.95, 5.35, t) * (1 - smooth(6.8, 7.2, t))
+    const ink = smooth(6.8, 7.3, t) * 0.5 + smooth(7.7, 8.3, t) * 0.5 // calm behind the skill tree, full at Arise
+    const sh = smooth(7.6, 8.3, t)
 
     tmp.deep.copy(BLUE.deep).lerp(VIOLET.deep, sh)
     tmp.bright.copy(BLUE.bright).lerp(VIOLET.bright, sh)
@@ -304,11 +291,11 @@ function Director({ awake, low }) {
     B.uMode.value = 1.5 - 1.5 * Math.cos(time * 0.35) // sine -> square -> PPG and back
     B.uCol.value.copy(tmp.bright)
     B.uDeep.value.copy(tmp.deep)
+    B.uInkCol.value.copy(tmp.bright)
 
     U.gate.uTime.value = time
     U.gate.uBoost.value += (story.gateCharge - U.gate.uBoost.value) * (1 - Math.exp(-dt * 4))
     U.gate.uSpin.value += dt * (0.35 + U.gate.uBoost.value * 1.6)
-    U.floor.uTime.value = time
     U.shard.uTime.value = time
     U.chip.uTime.value = time
     U.chip.uVis.value = chip
@@ -319,7 +306,6 @@ function Director({ awake, low }) {
 
     U.gate.uDeep.value.copy(tmp.deep)
     U.gate.uBright.value.copy(tmp.bright)
-    U.floor.uCol.value.copy(tmp.bright)
     U.chip.uCol.value.copy(tmp.bright)
     U.chip.uHot.value.copy(tmp.hot)
     U.chip.uDeep.value.copy(tmp.deep)
@@ -336,7 +322,8 @@ function Director({ awake, low }) {
 
     // outside world only before the gate, the die only after it
     const crossed = camera.position.z < 0.6
-    if (outside.current) outside.current.visible = !crossed
+    if (crossed === inHero) setInHero(!crossed)
+    state.scene.fog = crossed ? null : HERO_FOG
     if (inside.current) inside.current.visible = crossed && chip > 0.001
 
     // camera: damped follow + gentle banking over the die + pointer parallax
@@ -381,9 +368,9 @@ function Director({ awake, low }) {
     <>
       <Backdrop />
       <Gate />
-      <group ref={outside}>
-        <GateGround />
-      </group>
+      {inHero && (
+        <HeroGround open={U.gate.uOpen} charge={U.gate.uBoost} color={U.gate.uBright.value} low={low} />
+      )}
       <group ref={inside} visible={false}>
         <Die />
         <Blocks count={low ? 60 : 110} />

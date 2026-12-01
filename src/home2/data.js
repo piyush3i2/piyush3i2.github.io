@@ -24,9 +24,44 @@ export const chapters = [
   { id: 'log', label: 'Level-Up Log', toast: 'Growth record retrieved.' },
   { id: 'quests', label: 'Quest Log', toast: '2 quests completed.' },
   { id: 'gates', label: 'Gates Cleared', toast: '8 gates detected in this region.' },
+  { id: 'lab', label: 'Stability Lab', toast: 'Anomaly detected: an amplifier is ringing.' },
   { id: 'skills', label: 'Skills', toast: 'Skill list synchronised.' },
+  { id: 'next', label: 'Next Quests', toast: 'New quests have appeared.' },
   { id: 'arise', label: 'Arise', toast: 'Shadow extraction is possible.' },
 ]
+
+/*
+  Next Quests: the skill tree. Cleared and active nodes come from the CV and
+  repos; locked nodes are the intended direction. Edit freely.
+  col = tier (left to right), row = vertical slot (0..4).
+*/
+export const roadmap = {
+  nodes: [
+    { id: 'opamp', col: 0, row: 0.5, state: 'cleared', title: 'Two-stage op-amp', tag: 'GPDK180', desc: '70 dB, >500 MHz GBW. Stability root-caused to the compensation network.' },
+    { id: 'bandgap', col: 0, row: 2, state: 'cleared', title: 'Bandgap reference', tag: 'GPDK090', desc: '1.168 V, ~105 ppm/C across -50 to 150 C.' },
+    { id: 'pcb', col: 0, row: 3.5, state: 'cleared', title: 'PCB + firmware', tag: 'KiCad / STM32', desc: 'Dev board, SpO2 sensor, macro pad, WIN-CoE sensor bring-up.' },
+    { id: 'cnn', col: 1, row: 3, state: 'active', progress: 0.55, title: 'CNN accelerator', tag: 'SystemVerilog', desc: 'Parallel MAC datapath for a tiny LeNet, ~600-cycle target.' },
+    { id: 'photonic', col: 1, row: 4.3, state: 'active', progress: 0.35, title: 'Photonic ICs', tag: 'DRDO SAG', desc: 'PIC fundamentals and quantum key distribution.' },
+    { id: 'layout', col: 1, row: 0.2, state: 'locked', title: 'Layout, DRC / LVS', tag: 'Virtuoso XL', desc: 'Take a schematic to a clean, verified physical layout.' },
+    { id: 'ldo', col: 1, row: 1.6, state: 'locked', title: 'LDO regulator', tag: 'Analog', desc: 'Reuse the op-amp and bandgap as error amp and reference.' },
+    { id: 'adc', col: 2, row: 2.6, state: 'locked', title: 'SAR ADC', tag: 'Mixed-signal', desc: 'Comparator, capacitive DAC and SAR logic: analog meets RTL.' },
+    { id: 'tapeout', col: 3, row: 1.6, state: 'boss', title: 'First tape-out', tag: 'Open PDK', desc: 'Silicon that leaves the simulator.' },
+    { id: 'class', col: 4, row: 1.6, state: 'final', title: 'Analog IC Designer', tag: 'Class change', desc: 'The job the System has been pointing at.' },
+  ],
+  edges: [
+    ['opamp', 'layout'],
+    ['opamp', 'ldo'],
+    ['bandgap', 'ldo'],
+    ['pcb', 'cnn'],
+    ['pcb', 'photonic'],
+    ['ldo', 'adc'],
+    ['cnn', 'adc'],
+    ['layout', 'tapeout'],
+    ['ldo', 'tapeout'],
+    ['adc', 'tapeout'],
+    ['tapeout', 'class'],
+  ],
+}
 
 export const status = {
   job: 'Hardware Engineer',

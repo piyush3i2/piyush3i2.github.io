@@ -6,6 +6,7 @@ import { gsap, SplitText, reducedMotion, getLenis } from '../lib/story'
 import { sfx } from '../lib/sfx'
 import { gates, skills, profile } from '../data'
 import { SystemWindow, ChapterHead, Glyph } from '../ui/System'
+import Summon from '../ui/Summon'
 
 const Arrow = () => (
   <svg className="arrow" viewBox="0 0 24 24" aria-hidden="true">
@@ -253,8 +254,8 @@ export function Skills() {
   }
 
   return (
-    <section ref={ref} className="chapter skills" data-chapter="5" id="skills">
-      <ChapterHead index="05" title="Skills" kicker="Every skill listed here has been used on a real build. The right column says where." />
+    <section ref={ref} className="chapter skills" data-chapter="6" id="skills">
+      <ChapterHead index="06" title="Skills" kicker="Every skill listed here has been used on a real build. The right column says where." />
       <SystemWindow title="Skills" glyph="info" className="skills-win">
         <Tabs.Root value={tab} onValueChange={change} className="sk-root">
           <Tabs.List className="sk-tabs" aria-label="Skill categories">
@@ -336,9 +337,9 @@ export function Arise() {
   ]
 
   return (
-    <section ref={ref} className="chapter arise" data-chapter="6" id="arise">
+    <section ref={ref} className="chapter arise" data-chapter="8" id="arise">
       <div className="arise-stage">
-        <p className="arise-kicker">Chapter 06</p>
+        <p className="arise-kicker">Chapter 08</p>
         <h2 className="arise-word" aria-label="Arise">
           ARISE
         </h2>
@@ -353,6 +354,7 @@ export function Arise() {
           <h3>
             Need someone who goes into the circuit and comes back with the cause? <em>Summon me.</em>
           </h3>
+          <Summon />
         </div>
         <ul className="c-list">
           {rows.map((r) => (
