@@ -1,4 +1,4 @@
-const noise = /* glsl */ `
+export const noise = /* glsl */ `
   vec2 hash2(vec2 p){ p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))); return -1.0 + 2.0*fract(sin(p)*43758.5453123); }
   float snoise(vec2 p){
     const float K1 = 0.366025404; const float K2 = 0.211324865;
@@ -91,7 +91,7 @@ export const floorFrag = /* glsl */ `
     float d = length(cameraPosition.xz - p);
     float fade = exp(-d*0.045);
     float lane = (1.0 - smoothstep(1.5, 9.0, abs(p.x)));
-    float g = grid(p, 2.0, 1.0)*0.35 + grid(p, 8.0, 1.4)*0.55;
+    float g = grid(p, 8.0, 1.4)*0.22; // faint: the hero ground is mostly mist and gate light
     // energy pulse travelling down the corridor
     float pulse = smoothstep(0.0, 1.0, sin(p.y*0.18 + uTime*1.6)*0.5+0.5);
     vec3 c = uCol * g * (0.18 + 0.25*lane*pulse);
